@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هل تقدرين تسبقين السوق؟</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* لوحة الألوان الداكنة الفاخرة (كحلي وأخضر زمردي داكن مع لمسات ذهبية مضيئة) */
+    :root {
+      --bg-deep: #040d16;
+      --bg-mid: #081c2b;
+      --bg-emerald: #0a2a29;
+      --card-bg: rgba(9, 25, 38, 0.94);
+      --card-border: rgba(245, 196, 81, 0.38);
+      --gold: #f5c451;
+      --gold-light: #ffe299;
+      --gold-glow: rgba(245, 196, 81, 0.35);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --coral: #f43f5e;
+      --coral-soft: rgba(244, 63, 94, 0.16);
+      --text-main: #ffffff;
+      --text-muted: #d1e3f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #0d3632 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* لوحة رسم المشي العشوائي في الخلفية */
+    #marketCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+
+    /* هالات ضوئية ناعمة في الخلفية */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: rgba(16, 185, 129, 0.22);
+      top: -90px;
+      right: -70px;
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: rgba(245, 196, 81, 0.16);
+      bottom: -110px;
+      left: -80px;
+    }
+
+    /* حاوية التطبيق المكبرة والمناسبة للبوث */
+    .app-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid var(--card-border);
+      border-radius: 32px;
+      padding: 36px 32px;
+      box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* الشريط العلوي النظيف */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(245, 196, 81, 0.14);
+      border: 1.5px solid rgba(245, 196, 81, 0.4);
+      color: var(--gold-light);
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+
+    /* إدارة الشاشات والانتقال السلس */
+    .screen {
+      display: none;
+      animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* شاشة البداية */
+    .hero-icon {
+      width: 94px;
+      height: 94px;
+      margin: 4px auto 22px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(245, 196, 81, 0.24), rgba(16, 185, 129, 0.24));
+      border: 2px solid rgba(245, 196, 81, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 3rem;
+      box-shadow: 0 14px 32px rgba(245, 196, 81, 0.2);
+    }
+
+    h1 {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.05rem, 5.5vw, 2.8rem);
+      line-height: 1.3;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff 15%, var(--gold-light) 65%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.38rem;
+      font-weight: 700;
+      line-height: 1.65;
+      margin-bottom: 28px;
+      max-width: 600px;
+      margin-inline: auto;
+    }
+
+    .quick-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f0f9ff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 20px 28px;
+      border: none;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f5c451 0%, #eab308 55%, #d97706 100%);
+      color: #091520;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.48rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(245, 196, 81, 0.36);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(245, 196, 81, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    /* شريط مراحل التحدي الثلاث */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 14px;
+    }
+
+    .step-badge {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 1.18rem;
+      color: var(--gold-light);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .step-bar {
+      height: 10px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .step-bar.done {
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    .step-bar.current {
+      background: linear-gradient(90deg, var(--gold), var(--emerald));
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px solid rgba(16, 185, 129, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    /* صندوق السيناريو */
+    .scenario-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      padding: 26px 24px;
+      margin-bottom: 24px;
+    }
+
+    .level-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      background: rgba(245, 196, 81, 0.15);
+      border: 1px solid rgba(245, 196, 81, 0.32);
+      padding: 6px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .scenario-text {
+      font-size: clamp(1.35rem, 3.2vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.72;
+      color: #ffffff;
+    }
+
+    /* خيارات الإجابة */
+    .options-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px 22px;
+      color: #ffffff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: clamp(1.24rem, 2.8vw, 1.46rem);
+      font-weight: 800;
+      line-height: 1.55;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: rgba(245, 196, 81, 0.15);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    }
+    .option-btn.correct .option-letter {
+      background: var(--emerald);
+      color: #032219;
+    }
+
+    .option-btn.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+    }
+    .option-btn.wrong .option-letter {
+      background: var(--coral);
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    /* صندوق التغذية الراجعة الفورية */
+    .feedback-box {
+      margin-top: 22px;
+      border-radius: 22px;
+      padding: 22px 24px;
+      display: none;
+      animation: fadeSlideUp 0.3s ease forwards;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.good {
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid rgba(16, 185, 129, 0.55);
+    }
+
+    .feedback-box.bad {
+      background: rgba(244, 63, 94, 0.16);
+      border: 2px solid rgba(244, 63, 94, 0.55);
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.38rem;
+      margin-bottom: 10px;
+    }
+
+    .feedback-box.good .feedback-header {
+      color: #6ee7b7;
+    }
+
+    .feedback-box.bad .feedback-header {
+      color: #fda4af;
+    }
+
+    .feedback-body {
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.72;
+      color: #f8fafc;
+      margin-bottom: 18px;
+    }
+
+    .btn-next {
+      width: 100%;
+      padding: 17px 22px;
+      border-radius: 16px;
+      border: 2px solid rgba(245, 196, 81, 0.6);
+      background: rgba(245, 196, 81, 0.22);
+      color: var(--gold-light);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.32rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-next:hover {
+      background: var(--gold);
+      color: #091520;
+    }
+
+    /* شاشة النتيجة والملخص المرجعي */
+    .result-badge {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 196, 81, 0.3), rgba(16, 185, 129, 0.16));
+      border: 2.5px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: 3.1rem;
+      box-shadow: 0 0 34px rgba(245, 196, 81, 0.28);
+    }
+
+    .score-pill {
+      display: inline-block;
+      margin: 0 auto 14px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: rgba(245, 196, 81, 0.16);
+      border: 1.5px solid rgba(245, 196, 81, 0.45);
+      color: var(--gold-light);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: 1.22rem;
+    }
+
+    .result-title {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.85rem, 4.5vw, 2.38rem);
+      text-align: center;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .result-sub {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .cheat-sheet {
+      background: linear-gradient(145deg, rgba(4, 15, 25, 0.9), rgba(10, 38, 36, 0.72));
+      border: 2px solid rgba(245, 196, 81, 0.42);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .cheat-title {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .equation-card {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1.5px dashed rgba(245, 196, 81, 0.45);
+    }
+
+    .equation-math {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .equation-math span {
+      color: var(--gold);
+    }
+
+    .equation-explain {
+      font-size: 1.14rem;
+      color: #d1e3f0;
+      font-weight: 700;
+    }
+
+    .ladder-label {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .ladder {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .ladder-step {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 14px 10px;
+    }
+
+    .ladder-step.active-tier {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .ladder-step strong {
+      display: block;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.14rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .ladder-step span {
+      display: block;
+      font-size: 1rem;
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .ladder-arrow {
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.35rem;
+    }
+
+    /* اهتزاز خفيف عند الإجابة غير الموفقة */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    /* لوحة قصاصات الاحتفال */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+      .glass-card {
+        padding: 26px 18px;
+        border-radius: 26px;
+      }
+      .ladder {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .ladder-arrow {
+        transform: rotate(-90deg);
+      }
+      .option-btn {
+        padding: 16px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="marketCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="app-container">
+    <div class="glass-card" id="mainCard">
+      <div class="top-bar">
+        <div class="brand-tag">
+          <span class="live-dot"></span>
+          <span>تحدي كفاءة السوق</span>
+        </div>
+      </div>
+
+      <!-- 1. شاشة البداية -->
+      <section class="screen active" id="screenStart">
+        <div class="hero-icon">📈</div>
+        <h1>هل تقدرين تسبقين السوق؟</h1>
+        <p class="subtitle">اختبري حدسكِ المالي أمام تقلبات الأسهم والأخبار في ٣ مواقف سريعة وممتعة!</p>
+
+        <div class="quick-pills">
+          <span class="pill">٢٠ ثانية فقط</span>
+          <span class="pill">٣ مواقف متجددة</span>
+          <span class="pill">أمثلة واقعية مبسطة</span>
+        </div>
+
+        <button class="btn-primary" id="startBtn">
+          <span>ابدئي التحدي الآن</span>
+          <span>⬅️</span>
+        </button>
+      </section>
+
+      <!-- 2. شاشة اللعب -->
+      <section class="screen" id="screenQuiz">
+        <div class="progress-wrap">
+          <span class="step-badge" id="stepLabel">الموقف ١ من ٣</span>
+          <div class="step-dots">
+            <div class="step-bar current" id="bar0"></div>
+            <div class="step-bar" id="bar1"></div>
+            <div class="step-bar" id="bar2"></div>
+          </div>
+          <span class="timer-pill" id="timerBadge">١٥ ثانية</span>
+        </div>
+
+        <div class="scenario-box">
+          <div class="level-tag" id="levelTag">مثال تطبيقي: الكفاءة الضعيفة</div>
+          <p class="scenario-text" id="scenarioText"></p>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-header" id="feedbackHeader"></div>
+          <p class="feedback-body" id="feedbackBody"></p>
+          <button class="btn-next" id="nextBtn">
+            <span id="nextBtnText">الموقف التالي</span>
+            <span>⬅️</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. شاشة النتيجة -->
+      <section class="screen" id="screenResult">
+        <div style="text-align: center;">
+          <div class="result-badge" id="resultIcon">🏆</div>
+          <div class="score-pill" id="scorePill">نتيجتكِ: ٣ من ٣</div>
+        </div>
+        <h2 class="result-title" id="resultTitle">فهمتِ لعبة السوق بذكاء!</h2>
+        <p class="result-sub" id="resultSub">عرفتِ أن الأسعار تتحرك مع المفاجآت الجديدة وليس مع التوقعات المكررة.</p>
+
+        <div class="cheat-sheet">
+          <div class="cheat-title">الخلاصة السريعة في خمس ثوانٍ</div>
+
+          <div class="equation-card">
+            <div class="equation-math">سعر اليوم <span>=</span> سعر الأمس <span>+</span> مفاجأة جديدة</div>
+            <div class="equation-explain">المفاجأة الجديدة عشوائية ولا يمكن التنبؤ بها مسبقاً وفق نظرية المشي العشوائي</div>
+          </div>
+
+          <div class="ladder-label">درجات كفاءة السوق المالي:</div>
+          <div class="ladder">
+            <div class="ladder-step active-tier">
+              <strong>١. كفاءة ضعيفة</strong>
+              <span>تعكس أسعار الماضي</span>
+            </div>
+            <div class="ladder-arrow">⬅️</div>
+            <div class="ladder-step active-tier">
+              <strong>٢. شبه قوية</strong>
+              <span>تعكس الأخبار المعلنة</span>
+            </div>
+            <div class="ladder-arrow">⬅️</div>
+            <div class="ladder-step active-tier">
+              <strong>٣. كفاءة قوية</strong>
+              <span>تعكس حتى الأسرار الداخلية</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-primary" id="restartBtn">
+          <span>جرّبي جولة بأمثلة جديدة</span>
+          <span>🔄</span>
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // بنك يضم ١٥ مثالاً تطبيقياً واقعياً (٥ أمثلة لكل مستوى من مستويات كفاءة السوق)
+    const QUESTION_BANK = {
+      weak: [
+        {
+          id: "w1",
+          tag: "مثال تطبيقي • الكفاءة الضعيفة",
+          question: "لاحظتِ أن سهم سلسلة مقاهٍ مشهورة يرتفع كل يوم خميس منذ ثلاثة أسابيع متتالية. هل تشترين السهم اليوم بناءً على تكرار هذا النمط؟",
+          options: [
+            {
+              text: "نعم أشتري فوراً، النمط واضح ومضمون الربح",
+              isCorrect: false,
+              feedback: "حركة السوق لا تحفظ جدول الأيام! في الكفاءة الضعيفة، أنماط الأسعار السابقة لا تضمن تكرارها مستقبلاً لأن تغير السعر القادم يتبع مفاجآت جديدة عشوائية."
+            },
+            {
+              text: "لا أعتمد عليه، حركة الماضي لا تضمن المستقبل",
+              isCorrect: true,
+              feedback: "تفكير سليم! هذا مثال واضح للكفاءة الضعيفة: السعر الحالي استوعب بالفعل كل حركة الأسعار السابقة، ولا يمكن تحقيق ربح مضمون بمجرد تتبع الأيام الماضية."
+            }
+          ]
+        },
+        {
+          id: "w2",
+          tag: "مثال تطبيقي • الكفاءة الضعيفة",
+          question: "أخبرتكِ صديقتكِ أن سعر سهم شركة تقنية هبط خمسة أيام متتالية، وقالت: «لا بد أن يرتفع غداً ليعوّض خسارته». هل تتفقين معها؟",
+          options: [
+            {
+              text: "أتفق معها، كل هبوط متواصل يتبعه صعود مؤكد",
+              isCorrect: false,
+              feedback: "الأسهم لا ترتد تلقائياً بدافع التعويض! استمرار الهبوط في الأيام الماضية لا يفرض على السعر الارتفاع غداً ما لم يظهر خبر إيجابي جديد."
+            },
+            {
+              text: "لا أتفق، السهم لا يملك ذاكرة تجبره على الصعود غداً",
+              isCorrect: true,
+              feedback: "إجابة دقيقة! وفق نظرية المشي العشوائي، كل يوم في السوق يبدأ من نقطة مستقلة، ولا تكفي معرفة أسعار الأمس لتوقع اتجاه الغد."
+            }
+          ]
+        },
+        {
+          id: "w3",
+          tag: "مثال تطبيقي • الكفاءة الضعيفة",
+          question: "وجدتِ في سجل قديم أن أسهم شركات الطيران ترتفع عادة في بداية كل شهر ميلادي. هل يكفي هذا السجل لتحقيق أرباح سهلة كل شهر؟",
+          options: [
+            {
+              text: "نعم، سأشتري قبل بداية كل شهر وأربح بسهولة",
+              isCorrect: false,
+              feedback: "لو كان الأمر بهذه السهولة لاكتشفه جميع المتعاملين قبلكِ! بمجرد ملاحظة أي نمط متكرر، يسارع الجميع للشراء فيختفي فرق السعر فوراً."
+            },
+            {
+              text: "لا، أي نمط مكشوف للجميع يفقد ميزته في السوق",
+              isCorrect: true,
+              feedback: "رائعة! في الكفاءة الضعيفة، السجلات التاريخية المتاحة للجميع لا تمنحكِ أي أفضلية، لأن السوق يصحح نفسه بمجرد انكشاف أي نمط متكرر."
+            }
+          ]
+        },
+        {
+          id: "w4",
+          tag: "مثال تطبيقي • الكفاءة الضعيفة",
+          question: "رسمتِ خطاً يربط أعلى أسعار وصل إليها سهم متجر أزياء خلال العام الماضي، وتوقعتِ أن السهم سيتوقف عند الخط نفسه غداً. هل هذا مضمون؟",
+          options: [
+            {
+              text: "نعم مضمون، الأسهم تحترم خطوط الماضي دائماً",
+              isCorrect: false,
+              feedback: "السوق يتفاعل مع الواقع الجديد لا مع الخطوط المرسومة! أي مفاجأة في مبيعات الشركة كفيلة بتجاوز أي رقم سابق بسهولة."
+            },
+            {
+              text: "غير مضمون، الأسعار تتحرك مع المستجدات لا مع خطوط الماضي",
+              isCorrect: true,
+              feedback: "أحسنتِ! السعر الحالي يعكس جميع بيانات التداول السابقة بالفعل، لذا لا يمكن الاعتماد على أرقام الماضي وحدها للتنبؤ بحركة الغد."
+            }
+          ]
+        },
+        {
+          id: "w5",
+          tag: "مثال تطبيقي • الكفاءة الضعيفة",
+          question: "قارنتِ سعر سهم شركة حلويات اليوم بسعره قبل ستة أشهر فوجدتِ أنه يتذبذب صعوداً وهبوطاً بالقدر نفسه كل أسبوعين. هل يمكنكِ بناء خطة ربح مضمونة على هذا التذبذب؟",
+          options: [
+            {
+              text: "نعم، سأشتري في كل هبوط وأبيع بعد أسبوعين بربح مضمون",
+              isCorrect: false,
+              feedback: "التذبذب السابق ليس ساعةً منضبطة! في السوق ذي الكفاءة الضعيفة، تتلاشى الأنماط السعرية القديمة ولا تضمن تكرارها في المستقبل."
+            },
+            {
+              text: "لا، تكرار التذبذب في الماضي لا يعني استمراره غداً",
+              isCorrect: true,
+              feedback: "ممتازة! هذا جوهر الكفاءة الضعيفة: مراجعة الأسعار السابقة لا تكشف سر المستقبل لأن تغيرات الغد عشوائية."
+            }
+          ]
+        }
+      ],
+      semiStrong: [
+        {
+          id: "s1",
+          tag: "مثال تطبيقي • الكفاءة شبه القوية",
+          question: "نُشر خبر رسمي في جميع الصحف قبل ساعتين يعلن نجاح شركة سيارات في ابتكار بطارية تدوم أسبوعاً كاملاً. هل يمكنكِ الشراء الآن بسعر رخيص قبل أن يرتفع السهم؟",
+          options: [
+            {
+              text: "نعم أستطيع اللحاق بالسعر الرخيص قبل الجميع",
+              isCorrect: false,
+              feedback: "فاتت الفرصة بسرعة فائقة! في الكفاءة شبه القوية، يستوعب السوق الأخبار المعلنة خلال ثوانٍ معدودة، ويرتفع السعر قبل أن تفتحي منصة التداول."
+            },
+            {
+              text: "غالباً السوق استوعب الخبر ورفع السعر فوراً",
+              isCorrect: true,
+              feedback: "ممتازة! هذا مثال واضح للكفاءة شبه القوية: جميع الأخبار العامة المنشورة تنعكس في سعر السهم فوراً، والربح الاستثنائي يأتي فقط من مفاجأة لم تُعلن بعد."
+            }
+          ]
+        },
+        {
+          id: "s2",
+          tag: "مثال تطبيقي • الكفاءة شبه القوية",
+          question: "أعلنت شركة اتصالات صباح اليوم عن تضاعف أرباحها السنوية في بيان رسمي، وقررتِ الشراء مساءً طمعاً في ارتفاع السهم غداً بسبب هذا الإعلان. ما رأيكِ؟",
+          options: [
+            {
+              text: "قرار ممتاز، الخبر سيجعل السهم يرتفع غداً بالتأكيد",
+              isCorrect: false,
+              feedback: "تأخرتِ كثيراً! السوق يسعّر الخبر لحظة صدوره في الصباح، وبحلول المساء يكون سعر السهم قد شمل قيمة تلك الأرباح بالكامل."
+            },
+            {
+              text: "متأخر جداً، السعر المسائي يعكس أرباح الصباح بالفعل",
+              isCorrect: true,
+              feedback: "بالضبط! في السوق شبه القوي، التفاعل مع البيانات المالية المعلنة يتم لحظياً، ولا تترك الأخبار المنشورة فرصة لربح سهل متأخر."
+            }
+          ]
+        },
+        {
+          id: "s3",
+          tag: "مثال تطبيقي • الكفاءة شبه القوية",
+          question: "ظهر خبير اقتصادي معروف على شاشة التلفاز ونصح المشاهدين بشراء سهم معين، فقررتِ الشراء في اليوم التالي اعتماداً على نصيحته. هل تسبقين السوق بهذه الطريقة؟",
+          options: [
+            {
+              text: "نعم، سأسبق السوق بفضل نصيحة الخبير المعروف",
+              isCorrect: false,
+              feedback: "الملايين شاهدوا اللقاء معكِ في اللحظة نفسها! أي توصية تُذاع للجمهور تصبح معلومة عامة ينعكس أثرها على السعر فوراً."
+            },
+            {
+              text: "لا، المعلومة المذاعة للجمهور يستوعبها السعر في لحظتها",
+              isCorrect: true,
+              feedback: "وعي مالي رائع! بمجرد أن تصبح المعلومة متاحة للعامة عبر الإعلام أو الشبكة، يدخل أثرها في سعر السهم مباشرة."
+            }
+          ]
+        },
+        {
+          id: "s4",
+          tag: "مثال تطبيقي • الكفاءة شبه القوية",
+          question: "وقّعت شركة أغذية عقد توريد ضخماً وتم نشر الخبر في الموقع الرسمي للسوق المالي أمس. هل لا يزال بإمكانكِ استغلال هذا الخبر لتحقيق ربح مفاجئ اليوم؟",
+          options: [
+            {
+              text: "نعم، أستطيع الاستفادة من الخبر قبل بقية المستثمرين",
+              isCorrect: false,
+              feedback: "الخبر منشور منذ الأمس والجميع يعلمه! السعر اليوم يعكس قيمة العقد الجديد بالكامل ولن يرتفع مجدداً بسبب الخبر نفسه."
+            },
+            {
+              text: "لا، الخبر المنشور أمس أصبح جزءاً من سعر السهم اليوم",
+              isCorrect: true,
+              feedback: "إجابة موفقة! الكفاءة شبه القوية تعني أن السعر الحالي يبتلع كل الأخبار العامة فور صدورها ولا ينتظر المتأخرين."
+            }
+          ]
+        },
+        {
+          id: "s5",
+          tag: "مثال تطبيقي • الكفاءة شبه القوية",
+          question: "أعلنت شركة مستحضرات تجميل عبر حسابها الرسمي عن افتتاح خمسين فرعاً جديداً، وبعد ثلاث ساعات قررتِ شراء سهمها قبل أن ينتبه الناس للخبر. هل سينجح رهانكِ؟",
+          options: [
+            {
+              text: "نعم سينجح، ثلاث ساعات مدة قصيرة ولم ينتبه أحد بعد",
+              isCorrect: false,
+              feedback: "في الأسواق الحديثة، ثلاث ساعات تعادل دهراً! الأخبار المنشورة للعامة تنعكس في سعر السهم خلال دقائق أو ثوانٍ."
+            },
+            {
+              text: "لا، السعر ارتفع فور نشر الإعلان للجمهور",
+              isCorrect: true,
+              feedback: "رائعة! هذا مثال حي للكفاءة شبه القوية حيث لا تمنح الأخبار العلنية أي أفضلية لمن يتأخر في قراءتها."
+            }
+          ]
+        }
+      ],
+      strong: [
+        {
+          id: "t1",
+          tag: "مثال تطبيقي • الكفاءة القوية",
+          question: "اكتشف فريق الأبحاث في شركة أدوية علاجاً جديداً في المختبر ولم يُعلن الخبر للجمهور بعد. في سوق يتمتع بالكفاءة القوية، هل يستطيع مدير الشركة تحقيق ربح استثنائي بشراء السهم سراً؟",
+          options: [
+            {
+              text: "نعم، معلومته السرية تضمن له التفوق على السوق دائماً",
+              isCorrect: false,
+              feedback: "في نموذج الكفاءة القوية، يُفترض أن السعر يعكس حتى المعلومات السرية والخاصة، فلا يتمكن حتى المطلعون من تحقيق أرباح استثنائية متكررة."
+            },
+            {
+              text: "لا، حتى الأسرار الداخلية تكون منعكسة في السعر النظري",
+              isCorrect: true,
+              feedback: "عبقرية! هذا مثال واضح للكفاءة القوية: السعر يعكس كل المعلومات بلا استثناء، سواء كانت منشورة للعامة أو سرية داخل الشركات."
+            }
+          ]
+        },
+        {
+          id: "t2",
+          tag: "مثال تطبيقي • الكفاءة القوية",
+          question: "علم محاسب في شركة إنشاءات قبل نشر القوائم المالية أن الشركة حققت أرباحاً قياسية، فحاول استغلال هذا السر في سوق قوي الكفاءة. ماذا سيحدث؟",
+          options: [
+            {
+              text: "لن يحقق ربحاً استثنائياً لأن السعر يعكس المعلومات الداخلية مسبقاً",
+              isCorrect: true,
+              feedback: "دقة متناهية! في الكفاءة القوية، السعر لا ينتظر نشر القوائم المالية بل يعكس كل المعلومات العامة والسرية في آنٍ واحد."
+            },
+            {
+              text: "سيضاعف ثروته بسهولة لأن السوق لا يعلم إلا بالأخبار المنشورة",
+              isCorrect: false,
+              feedback: "هذا ينطبق على الكفاءة شبه القوية، أما في الكفاءة القوية فالسعر يشمل حتى الأسرار الداخلية غير المنشورة."
+            }
+          ]
+        },
+        {
+          id: "t3",
+          tag: "مثال تطبيقي • الكفاءة القوية",
+          question: "يدير مستثمر محترف صندوقاً استثمارياً ويقضي ساعات يومياً في مقابلة مديري الشركات وتحليل أسرار الصناعة. في سوق قوي الكفاءة، هل سيتفوق على متوسط السوق باستمرار؟",
+          options: [
+            {
+              text: "نعم، سيتفوق دائماً بفضل تحليلاته الخاصة ومقابلاته",
+              isCorrect: false,
+              feedback: "في السوق القوي الكفاءة، لا توجد معلومة خفية تمنح أفضلية دائمة، لذلك يصعب التفوق المستمر على السوق إلا بمحض الصدفة."
+            },
+            {
+              text: "لا، لأن السعر يعكس مسبقاً كل معلومة يمكن الوصول إليها",
+              isCorrect: true,
+              feedback: "إجابة نموذجية! عندما يكون السوق قوي الكفاءة، يكون السعر عادلاً تماماً ويعكس كل الحقائق الظاهرة والخفية في كل لحظة."
+            }
+          ]
+        },
+        {
+          id: "t4",
+          tag: "مثال تطبيقي • الكفاءة القوية",
+          question: "تفاوضت شركة تقنية سراً على شراء تطبيق ناشئ ولم يعلم بالصفقة سوى ثلاثة مديرين. في سوق ذي كفاءة قوية، هل تمنح هذه المعلومة السرية أفضلية ربح مؤكدة لأحدهم؟",
+          options: [
+            {
+              text: "لا، الكفاءة القوية تفترض انعكاس كافة المعلومات الخاصة في السعر",
+              isCorrect: true,
+              feedback: "أصبتِ كبد الحقيقة! الكفاءة القوية هي القمة في سلم كفاءة السوق، حيث لا تبقى أي معلومة سرية أو علنية خارج تسعير السهم."
+            },
+            {
+              text: "نعم، لأن السوق يتأثر فقط بأسعار الأسبوع الماضي",
+              isCorrect: false,
+              feedback: "التأثر بأسعار الماضي فقط هو الكفاءة الضعيفة، بينما الكفاءة القوية تعني انعكاس جميع المعلومات العامة والخاصة في السعر فوراً."
+            }
+          ]
+        },
+        {
+          id: "t5",
+          tag: "مثال تطبيقي • الكفاءة القوية",
+          question: "تلقى عضو مجلس إدارة في شركة طاقة تقريراً سرياً عن اكتشاف حقل جديد قبل إعلانه رسمياً. إذا كان السوق يتسم بالكفاءة القوية الكاملة، هل يستطيع سبق السوق بهذا التقرير؟",
+          options: [
+            {
+              text: "نعم، سيشترى قبل الإعلان ويحقق ربحاً مضموناً",
+              isCorrect: false,
+              feedback: "في السوق قوي الكفاءة، حتى التقارير السرية داخل مجالس الإدارة تكون منعكسة في تسعير السهم ولا تمنح تفوقاً على السوق."
+            },
+            {
+              text: "لا، لأن السعر يعكس جميع المعلومات العامة والسرية معاً",
+              isCorrect: true,
+              feedback: "ممتازة! هذا المثال يلخص الكفاءة القوية بوضوح: لا توجد معلومة سرية أو علنية خارج سعر السهم."
+            }
+          ]
+        }
+      ]
+    };
+
+    // ذاكرة لمنع تكرار الأمثلة الفوري وتدويرها بعد استهلاك البنك بالكامل (١٥ مثالاً)
+    const usedQuestionIds = {
+      weak: new Set(),
+      semiStrong: new Set(),
+      strong: new Set()
+    };
+
+    let currentQuestions = [];
+    let currentStep = 0;
+    let score = 0;
+    let timerInterval = null;
+
+    const screens = {
+      start: document.getElementById('screenStart'),
+      quiz: document.getElementById('screenQuiz'),
+      result: document.getElementById('screenResult')
+    };
+
+    const mainCard = document.getElementById('mainCard');
+    const stepLabel = document.getElementById('stepLabel');
+    const levelTag = document.getElementById('levelTag');
+    const scenarioText = document.getElementById('scenarioText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackHeader = document.getElementById('feedbackHeader');
+    const feedbackBody = document.getElementById('feedbackBody');
+    const nextBtn = document.getElementById('nextBtn');
+    const nextBtnText = document.getElementById('nextBtnText');
+    const timerBadge = document.getElementById('timerBadge');
+
+    function toArabicDigits(num) {
+      return String(num).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+
+    function pickFreshQuestion(categoryKey) {
+      const pool = QUESTION_BANK[categoryKey];
+      const usedSet = usedQuestionIds[categoryKey];
+      let available = pool.filter(q => !usedSet.has(q.id));
+
+      if (available.length === 0) {
+        usedSet.clear();
+        available = [...pool];
+      }
+
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      usedSet.add(chosen.id);
+
+      // خلط أماكن الخيارات (أ / ب) عشوائياً في كل مرة
+      const shuffledOptions = [...chosen.options];
+      if (Math.random() > 0.5) {
+        shuffledOptions.reverse();
+      }
+
+      return {
+        ...chosen,
+        options: shuffledOptions
+      };
+    }
+
+    function buildNewSession() {
+      currentQuestions = [
+        pickFreshQuestion('weak'),
+        pickFreshQuestion('semiStrong'),
+        pickFreshQuestion('strong')
+      ];
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function startQuestionTimer() {
+      clearInterval(timerInterval);
+      let sec = 15;
+      timerBadge.textContent = `${toArabicDigits(sec)} ثانية`;
+      timerInterval = setInterval(() => {
+        sec--;
+        if (sec >= 0) {
+          timerBadge.textContent = `${toArabicDigits(sec)} ثانية`;
+        } else {
+          timerBadge.textContent = `خذي وقتكِ`;
+          clearInterval(timerInterval);
+        }
+      }, 1000);
+    }
+
+    function renderStep(index) {
+      const q = currentQuestions[index];
+      stepLabel.textContent = `الموقف ${toArabicDigits(index + 1)} من ${toArabicDigits(currentQuestions.length)}`;
+
+      for (let i = 0; i < 3; i++) {
+        const bar = document.getElementById(`bar${i}`);
+        bar.className = 'step-bar';
+        if (i < index) bar.classList.add('done');
+        else if (i === index) bar.classList.add('current');
+      }
+
+      levelTag.textContent = q.tag;
+      scenarioText.textContent = q.question;
+      feedbackBox.className = 'feedback-box';
+      optionsContainer.innerHTML = '';
+
+      const letters = ['أ', 'ب'];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `
+          <span>${opt.text}</span>
+          <span class="option-letter">${letters[idx]}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+
+      startQuestionTimer();
+    }
+
+    function handleAnswer(selectedIndex, clickedBtn) {
+      clearInterval(timerInterval);
+      const q = currentQuestions[currentStep];
+      const chosen = q.options[selectedIndex];
+      const allBtns = optionsContainer.querySelectorAll('.option-btn');
+
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === selectedIndex) {
+          btn.classList.add(chosen.isCorrect ? 'correct' : 'wrong');
+        } else if (q.options[idx].isCorrect) {
+          btn.classList.add('correct');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (chosen.isCorrect) {
+        score++;
+        launchConfetti(45);
+        feedbackBox.className = 'feedback-box show good';
+        feedbackHeader.innerHTML = '<span>✨</span><span>إجابة ذكية وصحيحة!</span>';
+      } else {
+        mainCard.classList.remove('shake');
+        void mainCard.offsetWidth;
+        mainCard.classList.add('shake');
+        feedbackBox.className = 'feedback-box show bad';
+        feedbackHeader.innerHTML = '<span>💡</span><span>السوق سبقكِ هذه المرة!</span>';
+      }
+
+      feedbackBody.textContent = chosen.feedback;
+      nextBtnText.textContent = currentStep < currentQuestions.length - 1 ? 'الموقف التالي' : 'اعرضي النتيجة والملخص';
+    }
+
+    function showResults() {
+      clearInterval(timerInterval);
+      showScreen('result');
+
+      const iconEl = document.getElementById('resultIcon');
+      const scorePillEl = document.getElementById('scorePill');
+      const titleEl = document.getElementById('resultTitle');
+      const subEl = document.getElementById('resultSub');
+
+      scorePillEl.textContent = `نتيجتكِ: ${toArabicDigits(score)} من ${toArabicDigits(currentQuestions.length)}`;
+
+      if (score === 3) {
+        iconEl.textContent = '👑';
+        titleEl.textContent = 'رائعة! فهمتِ لعبة السوق بالكامل';
+        subEl.textContent = 'أثبتِّ أن الأسعار تعكس المعلومات فوراً وأن الربح الاستثنائي لا يأتي من تكرار الماضي.';
+        launchConfetti(100);
+      } else if (score === 2) {
+        iconEl.textContent = '🌟';
+        titleEl.textContent = 'أداء ممتاز وحدس مالي ذكي!';
+        subEl.textContent = 'أصبتِ في موقفين، وعرفتِ كيف يبتلع السوق الأخبار والمعلومات بسرعة مذهلة.';
+        launchConfetti(55);
+      } else {
+        iconEl.textContent = '🎯';
+        titleEl.textContent = 'السوق كان أسرع منكِ هذه المرة!';
+        subEl.textContent = 'تجربة ممتعة! تذكّري دائماً أن السعر الحالي يسبق التوقعات المكررة والأخبار المعلنة.';
+      }
+    }
+
+    function startNewGame() {
+      score = 0;
+      currentStep = 0;
+      buildNewSession();
+      showScreen('quiz');
+      renderStep(0);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startNewGame);
+
+    nextBtn.addEventListener('click', () => {
+      if (currentStep < currentQuestions.length - 1) {
+        currentStep++;
+        renderStep(currentStep);
+      } else {
+        showResults();
+      }
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', startNewGame);
+
+    // رسم بياني حي للمشي العشوائي في الخلفية
+    const marketCanvas = document.getElementById('marketCanvas');
+    const mCtx = marketCanvas.getContext('2d');
+    let points = [];
+
+    function resizeMarketCanvas() {
+      marketCanvas.width = window.innerWidth;
+      marketCanvas.height = window.innerHeight;
+      initPoints();
+    }
+
+    function initPoints() {
+      points = [];
+      const count = Math.ceil(marketCanvas.width / 26) + 2;
+      let y = marketCanvas.height * 0.52;
+      for (let i = 0; i < count; i++) {
+        points.push(y);
+        y += (Math.random() - 0.5) * 44;
+        y = Math.max(marketCanvas.height * 0.18, Math.min(marketCanvas.height * 0.82, y));
+      }
+    }
+
+    let frameCounter = 0;
+    function animateMarket() {
+      frameCounter++;
+      if (frameCounter % 18 === 0 && points.length > 0) {
+        points.shift();
+        const last = points[points.length - 1];
+        let nextY = last + (Math.random() - 0.49) * 48;
+        nextY = Math.max(marketCanvas.height * 0.18, Math.min(marketCanvas.height * 0.82, nextY));
+        points.push(nextY);
+      }
+
+      mCtx.clearRect(0, 0, marketCanvas.width, marketCanvas.height);
+      if (points.length > 1) {
+        const stepX = marketCanvas.width / (points.length - 1);
+        mCtx.beginPath();
+        mCtx.moveTo(0, points[0]);
+        for (let i = 1; i < points.length; i++) {
+          mCtx.lineTo(i * stepX, points[i]);
+        }
+        mCtx.strokeStyle = 'rgba(245, 196, 81, 0.5)';
+        mCtx.lineWidth = 2.5;
+        mCtx.stroke();
+
+        mCtx.lineTo(marketCanvas.width, marketCanvas.height);
+        mCtx.lineTo(0, marketCanvas.height);
+        mCtx.closePath();
+        const grad = mCtx.createLinearGradient(0, 0, 0, marketCanvas.height);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+        grad.addColorStop(1, 'rgba(4, 13, 22, 0)');
+        mCtx.fillStyle = grad;
+        mCtx.fill();
+      }
+      requestAnimationFrame(animateMarket);
+    }
+
+    window.addEventListener('resize', resizeMarketCanvas);
+    window.onload = function () {
+      resizeMarketCanvas();
+      animateMarket();
+    };
+
+    // قصاصات الاحتفال عند الإجابات الصحيحة
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function launchConfetti(amount = 50) {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#f5c451', '#10b981', '#fde68a', '#34d399', '#ffffff'];
+      for (let i = 0; i < amount; i++) {
+        particles.push({
+          x: confettiCanvas.width * 0.5 + (Math.random() - 0.5) * 240,
+          y: confettiCanvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1.1) * 14,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rot: Math.random() * 360
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.36;
+        p.alpha -= 0.015;
+        p.rot += 6;
+
+        cCtx.save();
+        cCtx.globalAlpha = p.alpha;
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+  </script>
+</body>
+</html>
